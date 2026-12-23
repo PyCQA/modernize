@@ -5,6 +5,7 @@ import os
 import shutil
 import tempfile
 
+import pytest
 from utils import check_on_input
 
 from modernize.__main__ import main as modernize_main
@@ -52,12 +53,11 @@ def _check_for_multiple_futures(file_name, source_content):
                 counts[line] = 1 + counts.get(line, 0)
             result_content += line
     for future, how_many in counts.items():
-        if how_many > 1:
-            raise Exception(
-                f"The same future repeated more than once ({how_many} times):\n"
-                f"{future}\n\n* Input file:\n{source_content}\n\n"
-                f"* Output file:\n{result_content}\n"
-            )
+        assert how_many == 1, (
+            f"The same future repeated more than once ({how_many} times):\n"
+            f"{future}\n\n* Input file:\n{source_content}\n\n"
+            f"* Output file:\n{result_content}\n"
+        )
     return counts
 
 
@@ -98,8 +98,7 @@ def test_two_files_on_single_run():
         modernize_main(["-w"] + input_names)
         for input_name in input_names:
             futs = _check_for_multiple_futures(input_name, TWO_PRINTS_CONTENT)
-            if not futs:
-                raise Exception("File {0} got no from __future__ (but it should)")
+            assert futs, f"File {input_name} got no from __future__ (but it should)"
     finally:
         shutil.rmtree(tmpdirname)
 
@@ -154,3 +153,25 @@ def test_future_import_as_multiple():
 
 def test_future_import_paren():
     check_on_input(*FUTURE_IMPORT_PAREN)
+
+
+@pytest.mark.parametrize(
+    "future_import",
+    [
+        "from __future__ import (absolute_import)",
+        "from __future__ import (absolute_import as a, division)",
+        "from __future__ import absolute_import as a",
+    ],
+)
+def test_existing_future_import_forms(future_import):
+    check_on_input(
+        f"{future_import}\nprint 'x'\n",
+        f"{future_import}\nfrom __future__ import print_function\nprint('x')\n",
+    )
+
+
+def test_future_before_compound_statement():
+    check_on_input(
+        "def f():\n    print 'x'\n",
+        "from __future__ import print_function\ndef f():\n    print('x')\n",
+    )
