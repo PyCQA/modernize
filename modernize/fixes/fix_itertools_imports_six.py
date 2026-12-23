@@ -1,8 +1,7 @@
 """Fixer for imports of itertools.(imap|ifilter|izip|ifilterfalse)"""
 
-from __future__ import generator_stop
-
 # Local imports
+
 from fissix import fixer_base, fixer_util
 from fissix.fixer_util import BlankLine, syms, token
 

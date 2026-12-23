@@ -1,7 +1,7 @@
 0.9rc1 (unreleased)
 ===================
 
-- Nothing changed yet.
+- drop support for Python 3.6 and 3.7.
 
 
 0.9rc0 (2020-10-01)
