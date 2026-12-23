@@ -13,46 +13,33 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: [3.6, 3.7, 3.8, 3.9]
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
         os: [macOS-latest, ubuntu-latest, windows-latest]
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v5
 
       - name: Set Up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v2
+        uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
-
-      - name: Get pip cache dir
-        id: pip-cache
-        run: |
-          echo "::set-output name=dir::$(pip cache dir)"
-
-      - name: pip cache
-        uses: actions/cache@v2
-        with:
-          path: ${{ steps.pip-cache.outputs.dir }}
-          key:
-            ${{ runner.os }}-pip-${{ hashFiles('pyproject.toml', 'setup.py',
-            'setup.cfg') }}
-          restore-keys: |
-            ${{ runner.os }}-pip-
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: pyproject.toml
 
       - name: Install
-        run: |
-          pip install tox
+        run: python -m pip install tox
 
       - name: tox
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: tox -e py,lint,coveralls,release
+        run: python -m tox -e py,lint,coveralls,release
 
       - name: upload dist
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.os }}_${{ matrix.python-version}}_dist
+          name: ${{ matrix.os }}_${{ matrix.python-version }}_dist
           path: dist
 
   all-successful:
@@ -61,17 +48,17 @@ jobs:
     needs: [tox]
     steps:
       - name: Download dists for PyPI
-        uses: actions/download-artifact@v2
+        uses: actions/download-artifact@v4
         with:
-          name: ubuntu-latest_3.8_dist
+          name: ubuntu-latest_3.14_dist
           path: dist
 
-      - name: Display structure of donwloaded files
+      - name: Display structure of downloaded files
         run: ls -R
 
       - name: Publish package
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags')
-        uses: pypa/gh-action-pypi-publish@master
+        uses: pypa/gh-action-pypi-publish@release/v1
         with:
           user: __token__
           password: ${{ secrets.pypi_password }}

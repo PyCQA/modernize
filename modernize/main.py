@@ -5,8 +5,6 @@ Python           _              _
   |_|_|_\\___/\\__,_\\___|_| |_||_|_/__\\___|\
 """
 
-from __future__ import generator_stop
-
 import logging
 import optparse
 import os
@@ -18,15 +16,11 @@ from fissix.main import StdoutRefactoringTool, warn
 from . import __version__
 from .fixes import fissix_fix_names, opt_in_fix_names, six_fix_names
 
-usage = (
-    __doc__
-    + """\
+usage = __doc__ + """\
  %s
 
 Usage: modernize [options] file|dir ...
-"""
-    % __version__
-)
+""" % __version__
 
 
 def format_usage(usage):

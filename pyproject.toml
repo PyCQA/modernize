@@ -13,36 +13,56 @@ classifiers = [
     "License :: OSI Approved :: BSD License",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.6",
-    "Programming Language :: Python :: 3.7",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
 ]
 description-file = "README.rst"
 requires = ["fissix"]
-requires-python = "~=3.6"
+requires-python = ">=3.11"
 
 [tool.flit.metadata.requires-extra]
-docs = [
-  "alabaster~=0.7.12",
-  "commonmark~=0.9.1",
-  "docutils~=0.16.0",
-  "mock~=4.0",
-  "pillow~=7.2",
-  "readthedocs-sphinx-ext~=2.1",
-  "recommonmark~=0.6.0",
-  "sphinx~=3.2",
-  "sphinx-rtd-theme~=0.5.0",
-]
+docs = ["sphinx"]
 test = ["pytest", "pytest-cov", "coverage>=5.3"]
 
 [tool.flit.scripts]
 modernize = "modernize.main:main"
 python-modernize = "modernize.main:main"
 
+[tool.tox]
+requires = ["tox>=4.21"]
+env_list = ["3.15", "3.14", "3.13", "3.12", "3.11", "lint"]
+
+[tool.tox.env_run_base]
+extras = ["test"]
+package = "wheel"
+wheel_build_env = ".pkg"
+commands = [["pytest", { replace = "posargs", extend = true }]]
+
+[tool.tox.env.coveralls]
+pass_env = ["GITHUB_*"]
+deps = ["coveralls", "coverage>=5.3"]
+commands = [["coveralls"]]
+
+[tool.tox.env.lint]
+deps = ["pre-commit"]
+skip_install = true
+commands = [
+  ["pre-commit", "run", "--all-files", "--show-diff-on-failure", { replace = "posargs", extend = true }],
+]
+
+[tool.tox.env.release]
+deps = ["build"]
+skip_install = true
+commands = [
+  ["python", "-c", "import shutil; shutil.rmtree('dist', ignore_errors=True)"],
+  ["python", "-m", "build", "--outdir", "{tox_root}/dist", "{tox_root}"],
+]
+
 [tool.isort]
 profile = "black"
-add_imports=["from __future__ import generator_stop"]
 
 [tool.pytest.ini_options]
 addopts = [
@@ -69,54 +89,3 @@ source = [
 ]
 
 
-[tool.tox]
-legacy_tox_ini = """
-; tox configuration file for running tests on local dev env and Travis CI.
-;
-; The local dev environment will be executed against latest released Twisted.
-; The coverage is reported only and local dev and not on Travis-CI as there
-; we have separate reported (ex codecov.io)
-
-[tox]
-envlist =
-    py{36,37,38,39},lint
-minversion=3.20.1
-isolated_build=true
-requires=
-    virtualenv >= 20.1.0
-    tox-wheel >= 0.6.0
-    tox-gh-actions >= 2.1.0
-
-[testenv]
-extras = test
-commands = pytest {posargs}
-wheel = True
-wheel_build_env = build
-
-[testenv:build]
-# empty environment to build universal wheel once per tox invocation
-# https://github.com/ionelmc/tox-wheel#build-configuration
-
-[testenv:coveralls]
-passenv = GITHUB_*
-deps =
-  coveralls
-  coverage>=5.3
-commands = coveralls
-
-[testenv:lint]
-deps = pre-commit
-commands = pre-commit run --all-files --show-diff-on-failure {posargs}
-skip_install = true
-
-
-[testenv:release]
-deps = pep517
-whitelist_externals =
-    cp
-    rm
-commands =
-    rm -rf {toxinidir}/dist
-    cp -r {distdir} {toxinidir}/dist # copy the wheel built by tox-wheel
-    {envpython} -m pep517.build --source --out-dir={toxinidir}/dist {toxinidir}
-"""

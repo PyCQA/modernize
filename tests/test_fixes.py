@@ -1,4 +1,4 @@
-from __future__ import generator_stop
+import importlib
 
 from fissix import refactor
 
@@ -12,13 +12,8 @@ def check_existence(prefix, module_names):
     """Check that module_names have the expected prefix and exist."""
     dotted_prefix = prefix + "."
     for module_name in module_names:
-        if not module_name.startswith(dotted_prefix):
-            msg = f"{module_name!r} does not start with {prefix!r}"
-            raise AssertionError(msg)
-        try:
-            __import__(module_name)
-        except ImportError:
-            raise AssertionError(f"{module_name!r} cannot be imported")
+        assert module_name.startswith(dotted_prefix)
+        importlib.import_module(module_name)
 
 
 def test_fissix_fix_names():
@@ -32,7 +27,4 @@ def test_six_fix_names():
 def test_fixers_importable():
     fixers = refactor.get_fixers_from_package(MODERNIZE_FIXES_PKG)
     for module_name in fixers:
-        try:
-            __import__(module_name)
-        except ImportError:
-            raise AssertionError(f"{module_name!r} cannot be imported")
+        importlib.import_module(module_name)
