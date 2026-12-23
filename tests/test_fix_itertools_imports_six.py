@@ -50,3 +50,38 @@ def test_removes_import_line():
 
 def test_imap_to_map_module_import():
     check_on_input(*IMAP_TO_MAP_MODULE_IMPORT)
+
+
+STAR_IMPORT_REFERENCE = (
+    """\
+from itertools import *
+imap(lambda x: x * 2, [1, 2])
+""",
+    """\
+from __future__ import absolute_import
+from itertools import *
+from six.moves import map
+list(map(lambda x: x * 2, [1, 2]))
+""",
+)
+
+ALIASED_IMPORT_REFERENCE = (
+    """\
+from itertools import chain as c, izip
+c(izip([1], [2]))
+""",
+    """\
+from __future__ import absolute_import
+from itertools import chain as c
+from six.moves import zip
+c(zip([1], [2]))
+""",
+)
+
+
+def test_star_import():
+    check_on_input(*STAR_IMPORT_REFERENCE)
+
+
+def test_aliased_import():
+    check_on_input(*ALIASED_IMPORT_REFERENCE)

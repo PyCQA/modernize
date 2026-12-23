@@ -42,3 +42,20 @@ def test_unichr_method_call():
 
 def test_unichr_user_call():
     check_on_input(*UNICHR_USER_CALL)
+
+
+UNICHR_ALREADY_SIX = (
+    """\
+from six.moves import unichr
+unichr(1)
+""",
+    """\
+from __future__ import absolute_import
+from six.moves import unichr
+unichr(1)
+""",
+)
+
+
+def test_unichr_already_six():
+    check_on_input(*UNICHR_ALREADY_SIX)

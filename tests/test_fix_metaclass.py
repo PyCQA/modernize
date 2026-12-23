@@ -101,3 +101,42 @@ def test_metaclass_one_liner():
 
 def test_metaclass_semicolon_stmt():
     check_on_input(*METACLASS_SEMICOLON_STMT)
+
+
+METACLASS_AFTER_OTHER_STMT = (
+    """\
+class X:
+    foo()
+    __metaclass__ = M
+""",
+    """\
+from __future__ import absolute_import
+import six
+class X(six.with_metaclass(M)):
+    foo()
+""",
+)
+
+METACLASS_AFTER_COMMENT = (
+    """\
+class X:
+    # comment
+    __metaclass__ = M
+    x = 1
+""",
+    """\
+from __future__ import absolute_import
+import six
+class X(six.with_metaclass(M)):
+    # comment
+    x = 1
+""",
+)
+
+
+def test_metaclass_after_other_stmt():
+    check_on_input(*METACLASS_AFTER_OTHER_STMT)
+
+
+def test_metaclass_after_comment():
+    check_on_input(*METACLASS_AFTER_COMMENT)
