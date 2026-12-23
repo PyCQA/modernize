@@ -1,4 +1,5 @@
 import os.path
+import pathlib
 import shutil
 import tempfile
 
@@ -28,38 +29,26 @@ def check_on_input(
             return_code = modernize_main(extra_flags + ["-w", test_input_name])
 
             if check_return_code and expected_return_code is not None:
-                if expected_return_code != return_code:
-                    raise AssertionError(
-                        "Actual return code: %s\nExpected return code: %s"
-                        % (return_code, expected_return_code)
-                    )
+                assert expected_return_code == return_code, (
+                    f"Actual return code: {return_code}\n"
+                    f"Expected return code: {expected_return_code}"
+                )
 
             # Second pass to deal with cumulative effects that affect 'import'
             return_code = modernize_main(extra_flags + ["-w", test_input_name])
 
             if check_return_code and expected_return_code is not None:
-                if expected_return_code != return_code:
-                    raise AssertionError(
-                        "Actual return code: %s\nExpected return code: %s"
-                        % (return_code, expected_return_code)
-                    )
-
-            output_content = ""
-            with open(test_input_name) as output_file:
-                for line in output_file:
-                    if line:
-                        output_content += line
-
-            if output_content != expected_content:
-                raise AssertionError(
-                    "%s\nInput:\n%sOutput:\n%s\nExpecting:\n%s"
-                    % (
-                        which_check,
-                        this_input_content,
-                        output_content,
-                        expected_content,
-                    )
+                assert expected_return_code == return_code, (
+                    f"Actual return code: {return_code}\n"
+                    f"Expected return code: {expected_return_code}"
                 )
+
+            output_content = pathlib.Path(test_input_name).read_text()
+
+            assert output_content == expected_content, (
+                f"{which_check}\nInput:\n{this_input_content}"
+                f"Output:\n{output_content}\nExpecting:\n{expected_content}"
+            )
 
         _check(input_content, "output check failed")
         if input_content != expected_content:
