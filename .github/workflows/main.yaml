@@ -18,10 +18,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7.0.1
 
       - name: Set Up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
           allow-prereleases: true
@@ -37,7 +37,7 @@ jobs:
         run: python -m tox -e py,lint,coveralls,release
 
       - name: upload dist
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: ${{ matrix.os }}_${{ matrix.python-version }}_dist
           path: dist
@@ -61,7 +61,7 @@ jobs:
       id-token: write
     steps:
       - name: Download dists for PyPI
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8.0.2
         with:
           name: ubuntu-latest_3.14_dist
           path: dist
