@@ -2,6 +2,13 @@
 ===================
 
 - drop support for Python < 3.11.
+- test on and declare support for Python 3.11 to 3.15.
+- explain in the documentation why you might want Python 2/3 compatible code,
+  and recommend pyupgrade for dropping Python 2 support
+  https://github.com/PyCQA/modernize/pull/241
+- publish to PyPI with trusted publishing
+  https://github.com/PyCQA/modernize/pull/266
+- reach 100% test coverage https://github.com/PyCQA/modernize/pull/267
 
 
 0.9rc0 (2020-10-01)
